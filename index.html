@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film photo troubleshooter</title>
+<meta name="claude:search" content="A step-by-step troubleshooter for beginner 35mm film photographers whose photo came out wrong for a technical reason. It asks one plain question at a time about the negative and the scan, then names the likely cause, teaches how to spot it yourself next time, and has a slot for a short video. Styled like a strip of film with sprocket holes and edge printing, like a diagnostic flowchart or quiz.">
+<meta name="description" content="Answer a few questions about your negative and scan to find out why a film photo didn't come out, and how to spot it yourself next time.">
+<!-- One web font. To avoid any request to Google, delete the next two lines;
+     the page falls back to the system font. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- Colours: light theme first, dark theme second ---------- */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2ede6,#14100d);       /* page: darkroom paper / night */
+  --ink:light-dark(#1c1713,#f2ebe3);
+  --mute:light-dark(#615850,#b6aa9d);
+  --film:#2a1f17;                         /* the film strip itself */
+  --edge:#f08a4b;                         /* edge printing on the strip */
+  --frame:light-dark(#ffffff,#211a15);    /* the picture area */
+  --line:light-dark(#d8cec3,#463b31);
+  --acc:light-dark(#c2301c,#ff7457);      /* safelight red */
+  --tint:light-dark(#fbe3d0,#3a2418);     /* orange film-base panels */
+  --ok:light-dark(#1f6f5c,#6fd0b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+a{color:var(--acc)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+
+/* ---------- Header ---------- */
+header{padding-block:20px 8px}
+header .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+#site-title{font-size:clamp(22px,3.2vw,28px);font-weight:800;text-decoration:none;color:var(--ink)}
+#byline{color:var(--mute);font-size:15px}
+
+/* ---------- The film strip around each screen ---------- */
+main{padding-block:12px 40px}
+.strip{background:var(--film);border-radius:6px;padding:30px clamp(10px,2.4vw,22px);position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:14px;right:14px;height:11px;
+  background:repeating-linear-gradient(90deg,var(--bg) 0 13px,transparent 13px 26px);border-radius:2px}
+.strip::before{top:9px}.strip::after{bottom:9px}
+.edge{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--edge);
+  font-size:14px;font-weight:600;padding:0 4px 8px}
+.frame{background:var(--frame);border-radius:3px;padding:clamp(20px,4vw,40px)}
+
+/* ---------- Welcome screen ---------- */
+.hero-sketches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:24px}
+.hero-sketches svg{display:block;width:100%;height:auto;border-radius:2px}
+#welcome h1{font-size:clamp(32px,5.4vw,50px)}
+#welcome p{max-width:62ch}
+.lede{font-size:19px}
+.need{color:var(--mute);font-size:15.5px}
+
+/* ---------- Question screen ---------- */
+#q-text{font-size:clamp(24px,3.6vw,32px)}
+.note{color:var(--mute);margin:12px 0 0;max-width:64ch}
+.tip{margin:16px 0 0;padding:12px 16px;background:var(--tint);border-radius:6px;max-width:64ch;font-size:16px}
+.tip b{color:var(--acc)}
+.answers{display:grid;gap:10px;margin-top:24px}
+.answers.pics{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.ans{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;padding:12px 18px;
+  border:2px solid var(--line);border-radius:10px;background:transparent;font-size:17px;font-weight:500}
+.ans:hover{border-color:var(--acc)}
+.ans::after{content:"→";margin-left:auto;color:var(--acc);font-weight:700;padding-left:8px}
+.pics .ans{flex-direction:column;align-items:stretch;padding:10px}
+.pics .ans::after{display:none}
+.pics .ans svg{width:100%;height:auto;border-radius:4px;display:block}
+
+/* ---------- Result screen ---------- */
+.kind{display:inline-block;font-size:15px;font-weight:600;color:#fff;background:var(--acc);border-radius:99px;padding:3px 12px;margin-bottom:12px}
+.kind.maybe{background:transparent;color:var(--acc);border:2px solid var(--acc);padding:1px 10px}
+.kind.info{background:var(--ok)}
+#r-title{font-size:clamp(28px,4.4vw,42px)}
+#r-explain{font-size:19px;margin:14px 0 0;max-width:62ch}
+.video{margin-top:24px;aspect-ratio:16/9;background:#100b08;border-radius:4px;overflow:hidden;position:relative}
+.video iframe{width:100%;height:100%;border:0;display:block}
+.video .soon{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:#d9cbbd;text-align:center;padding:16px}
+.video .soon svg{width:64px;height:64px}
+.watch{font-size:15px;margin:8px 0 0}
+.lesson{margin-top:24px;padding:18px 20px;border-left:5px solid var(--acc);background:var(--tint);border-radius:0 8px 8px 0}
+.lesson h2{font-size:21px;margin-bottom:6px}
+.lesson p{margin:0}
+.sec{margin-top:22px}
+.sec h2{font-size:21px;margin-bottom:6px}
+.sec ul,.sec ol{margin:0;padding-left:22px}
+.sec li{margin:4px 0}
+.sec p{margin:0;max-width:64ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px}
+.related{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.path{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:15.5px}
+.path h2{font-size:18px;margin-bottom:8px}
+.path ol{padding-left:22px;margin:0}
+.path li{margin:6px 0}
+.path .q{color:var(--mute)}
+.path .a{font-weight:600}
+
+/* ---------- Buttons under the frame ---------- */
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--line);background:var(--frame);font-size:16px;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+[hidden]{display:none!important}
+
+footer{color:var(--mute);font-size:14px;padding-block:0 32px}
+@media(prefers-reduced-motion:no-preference){.frame{animation:dev .35s ease-out}@keyframes dev{from{opacity:.25}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <a id="site-title" href="#">Why didn't my film photo come out?</a>
+  <span id="byline"></span>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="strip">
+    <div class="edge"><span id="edge-left">Film troubleshooter</span><span id="edge-right"></span></div>
+
+    <!-- Screen 1: welcome -->
+    <section class="frame" id="welcome">
+      <div class="hero-sketches" id="hero-sketches" aria-hidden="true"></div>
+      <h1>Something on your roll didn't come out?</h1>
+      <p class="lede">Answer a few quick questions about your negative and your scan. You'll find the likely cause, learn how to spot it yourself next time, and see how to avoid it.</p>
+      <p class="need">You'll need your negatives if you have them, and a window or lamp to hold them up to. It takes about a minute.</p>
+      <button class="btn primary" id="start-btn" type="button">Start</button>
+    </section>
+
+    <!-- Screen 2: one question -->
+    <section class="frame" id="question" hidden>
+      <h1 id="q-text" tabindex="-1"></h1>
+      <p class="note" id="q-note" hidden></p>
+      <p class="tip" id="q-tip" hidden><b>Negative or scan?</b> <span></span></p>
+      <div class="answers" id="q-answers"></div>
+    </section>
+
+    <!-- Screen 3: a result -->
+    <section class="frame" id="result" hidden>
+      <span class="kind" id="r-kind"></span>
+      <h1 id="r-title" tabindex="-1"></h1>
+      <p id="r-explain"></p>
+      <div class="video" id="r-video"></div>
+      <p class="watch" id="r-watch" hidden></p>
+      <div class="lesson"><h2>How to spot it yourself next time</h2><p id="r-spot"></p></div>
+      <div class="two" id="r-maybe" hidden>
+        <div class="sec"><h2>It could be one of these</h2><ul id="r-cands"></ul></div>
+        <div class="sec"><h2>Questions that narrow it down</h2><ul id="r-narrow"></ul></div>
+      </div>
+      <div class="sec"><h2>How to avoid it</h2><p id="r-fix"></p></div>
+      <div class="related" id="r-related"></div>
+      <div class="path"><h2>How you got here</h2><ol id="r-path"></ol></div>
+    </section>
+  </div>
+
+  <div class="nav" id="nav" hidden>
+    <button class="btn" id="back-btn" type="button">← Back</button>
+    <button class="btn" id="restart-btn" type="button">Start over</button>
+  </div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p>This guide covers technical problems with 35mm film, not artistic ones. <a id="home-link" href="#" rel="noopener"></a></p>
+</div></footer>
+
+<!-- The questions and answers live in tree.js; the page logic in app.js. -->
+<script src="tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
